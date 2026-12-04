@@ -19,7 +19,7 @@ router.get("/availability", verifyToken, bookingController.getRoomAvailability);
 router.post(
   "/",
   verifyToken,
-  authorizeRole("KARYAWAN", "ADMIN"),
+  authorizeRole("KARYAWAN"),
   validateBody(createBookingSchema),
   bookingController.createBooking,
 );

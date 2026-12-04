@@ -1,21 +1,27 @@
 <!-- src/views/bookings.ejs: Form pengajuan reservasi & tabel status/verifikasi -->
 <!DOCTYPE html>
-<html>
-<head><title>Reservasi Kamar</title></head>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Reservasi Kamar</title>
+</head>
 <body>
   <%- include('partials/navbar') %>
-  <h2>Buat Reservasi Kamar</h2>
-  <form id="bookingForm">
-    <select name="id_ruangan" required>
-      <option value="">-- Pilih Kamar --</option>
-      <% rooms.forEach(r => { %>
-        <option value="<%= r.id_ruangan %>"><%= r.no_kamar %> (Kap: <%= r.kapasitas %>)</option>
-      <% }) %>
-    </select>
-    <input type="datetime-local" name="waktu_checkin" required>
-    <input type="datetime-local" name="waktu_checkout" required>
-    <button type="submit">Ajukan Reservasi</button>
-  </form>
+
+  <% if (user.peran === 'KARYAWAN') { %>
+    <h2>Buat Reservasi Kamar</h2>
+    <form id="bookingForm">
+      <select name="id_ruangan" required>
+        <option value="">-- Pilih Kamar --</option>
+        <% rooms.forEach(r => { %>
+          <option value="<%= r.id_ruangan %>"><%= r.no_kamar %> (Kap: <%= r.kapasitas %>)</option>
+        <% }) %>
+      </select>
+      <input type="datetime-local" name="waktu_checkin" required>
+      <input type="datetime-local" name="waktu_checkout" required>
+      <button type="submit">Ajukan Reservasi</button>
+    </form>
+  <% } %>
 
   <h2>Daftar & Status Reservasi</h2>
   <table border="1" cellpadding="8" cellspacing="0">
@@ -41,8 +47,8 @@
           <td><%= b.status %></td>
           <% if (user.peran === 'ADMIN') { %>
             <td>
-              <button onclick="verifyBooking(<%= b.id_booking %>, 'APPROVED')">Approve</button>
-              <button onclick="verifyBooking(<%= b.id_booking %>, 'REJECTED')">Reject</button>
+              <button type="button" class="btn-verify" data-id="<%= b.id_booking %>" data-status="APPROVED">Approve</button>
+              <button type="button" class="btn-verify" data-id="<%= b.id_booking %>" data-status="REJECTED">Reject</button>
             </td>
           <% } %>
         </tr>
@@ -51,8 +57,8 @@
   </table>
 
   <script>
-    // Kirim data reservasi ke POST /api/bookings (divalidasi Joi -> dicek bentrok -> simpan ke DB)
-    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+    // Kirim data reservasi ke POST /api/bookings (khusus KARYAWAN)
+    document.getElementById('bookingForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = Object.fromEntries(new FormData(e.target));
       const res = await fetch('/api/bookings', {
@@ -66,16 +72,20 @@
     });
 
     // Admin mengirim status APPROVED/REJECTED ke PATCH /api/bookings/:id/verify
-    async function verifyBooking(id, status) {
-      const res = await fetch(`/api/bookings/${id}/verify`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+    document.querySelectorAll('.btn-verify').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const status = btn.dataset.status;
+        const res = await fetch(`/api/bookings/${id}/verify`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (res.ok) location.reload();
       });
-      const data = await res.json();
-      alert(data.message);
-      if (res.ok) location.reload();
-    }
+    });
   </script>
 </body>
 </html>
