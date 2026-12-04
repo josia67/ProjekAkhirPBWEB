@@ -1,0 +1,81 @@
+<!-- src/views/bookings.ejs: Form pengajuan reservasi & tabel status/verifikasi -->
+<!DOCTYPE html>
+<html>
+<head><title>Reservasi Kamar</title></head>
+<body>
+  <%- include('partials/navbar') %>
+  <h2>Buat Reservasi Kamar</h2>
+  <form id="bookingForm">
+    <select name="id_ruangan" required>
+      <option value="">-- Pilih Kamar --</option>
+      <% rooms.forEach(r => { %>
+        <option value="<%= r.id_ruangan %>"><%= r.no_kamar %> (Kap: <%= r.kapasitas %>)</option>
+      <% }) %>
+    </select>
+    <input type="datetime-local" name="waktu_checkin" required>
+    <input type="datetime-local" name="waktu_checkout" required>
+    <button type="submit">Ajukan Reservasi</button>
+  </form>
+
+  <h2>Daftar & Status Reservasi</h2>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Pemesan</th>
+        <th>No Kamar</th>
+        <th>Check-In</th>
+        <th>Check-Out</th>
+        <th>Status</th>
+        <% if (user.peran === 'ADMIN') { %><th>Verifikasi</th><% } %>
+      </tr>
+    </thead>
+    <tbody>
+      <% bookings.forEach(b => { %>
+        <tr>
+          <td><%= b.id_booking %></td>
+          <td><%= b.nama_pemesan || '-' %></td>
+          <td><%= b.no_kamar %></td>
+          <td><%= new Date(b.waktu_checkin).toLocaleString('id-ID') %></td>
+          <td><%= new Date(b.waktu_checkout).toLocaleString('id-ID') %></td>
+          <td><%= b.status %></td>
+          <% if (user.peran === 'ADMIN') { %>
+            <td>
+              <button onclick="verifyBooking(<%= b.id_booking %>, 'APPROVED')">Approve</button>
+              <button onclick="verifyBooking(<%= b.id_booking %>, 'REJECTED')">Reject</button>
+            </td>
+          <% } %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <script>
+    // Kirim data reservasi ke POST /api/bookings (divalidasi Joi -> dicek bentrok -> simpan ke DB)
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      alert(data.message + (data.errors ? '\n- ' + data.errors.join('\n- ') : ''));
+      if (res.ok) location.reload();
+    });
+
+    // Admin mengirim status APPROVED/REJECTED ke PATCH /api/bookings/:id/verify
+    async function verifyBooking(id, status) {
+      const res = await fetch(`/api/bookings/${id}/verify`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) location.reload();
+    }
+  </script>
+</body>
+</html>

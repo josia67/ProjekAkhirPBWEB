@@ -1,0 +1,26 @@
+<!-- src/views/login.ejs: Form mengirim POST ke /api/auth/login -> authController.login -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Login</title>
+  </head>
+  <body>
+    <h2>Login Sistem Pemesanan Kamar</h2>
+    <form action="/api/auth/login" method="POST">
+      <div>
+        <label>Email:</label><br /><input type="email" name="email" required />
+      </div>
+      <br />
+      <div>
+        <label>Password:</label><br /><input
+          type="password"
+          name="password"
+          required
+        />
+      </div>
+      <br />
+      <button type="submit">Masuk</button>
+    </form>
+    <p>Belum punya akun? <a href="/register">Daftar di sini</a></p>
+  </body>
+</html>

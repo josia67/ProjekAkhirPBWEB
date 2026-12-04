@@ -20,11 +20,12 @@
   "homepage": "https://github.com/josia67/ProjekAkhirPBWEB#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "joi": "^18.3.2",
-    "mysql2": "^3.26.0"
+    "mysql2": "^3.26.1"
   }
 }

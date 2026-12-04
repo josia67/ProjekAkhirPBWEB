@@ -1,0 +1,38 @@
+<!-- src/views/register.ejs: Form mengirim POST ke /api/auth/register -> authController.register -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Registrasi</title>
+  </head>
+  <body>
+    <h2>Registrasi Akun</h2>
+    <form action="/api/auth/register" method="POST">
+      <div>
+        <label>Nama:</label><br /><input type="text" name="nama" required />
+      </div>
+      <br />
+      <div>
+        <label>Email:</label><br /><input type="email" name="email" required />
+      </div>
+      <br />
+      <div>
+        <label>Password:</label><br /><input
+          type="password"
+          name="password"
+          required
+        />
+      </div>
+      <br />
+      <div>
+        <label>Peran:</label><br />
+        <select name="peran">
+          <option value="KARYAWAN">Karyawan</option>
+          <option value="ADMIN">Admin Gedung</option>
+        </select>
+      </div>
+      <br />
+      <button type="submit">Daftar</button>
+    </form>
+    <p>Sudah punya akun? <a href="/login">Login</a></p>
+  </body>
+</html>

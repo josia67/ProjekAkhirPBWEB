@@ -1,0 +1,56 @@
+<!-- src/views/rooms.ejs: Halaman kelola kamar untuk Admin Gedung -->
+<!DOCTYPE html>
+<html>
+<head><title>Kelola Data Kamar</title></head>
+<body>
+  <%- include('partials/navbar') %>
+  <h2>Kelola Data Kamar (Admin Gedung)</h2>
+  <form id="roomForm">
+    <input type="text" name="no_kamar" placeholder="No Kamar (mis. 101)" required>
+    <input type="number" name="kapasitas" placeholder="Kapasitas" min="1" required>
+    <input type="text" name="fasilitas" placeholder="Fasilitas (AC, WiFi, TV)" required>
+    <button type="submit">Tambah Kamar</button>
+  </form>
+  <br>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+      <tr><th>ID</th><th>No Kamar</th><th>Kapasitas</th><th>Fasilitas</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+      <% rooms.forEach(r => { %>
+        <tr>
+          <td><%= r.id_ruangan %></td>
+          <td><%= r.no_kamar %></td>
+          <td><%= r.kapasitas %></td>
+          <td><%= r.fasilitas %></td>
+          <td><button onclick="deleteRoom(<%= r.id_ruangan %>)">Hapus</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <script>
+    // Saat form disubmit, kirim JSON ke POST /api/rooms (roomRoutes.js -> roomController.createRoom)
+    document.getElementById('roomForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) location.reload();
+    });
+
+    // Saat tombol Hapus diklik, kirim DELETE ke /api/rooms/:id (roomRoutes.js -> roomController.deleteRoom)
+    async function deleteRoom(id) {
+      const res = await fetch(`/api/rooms/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) location.reload();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!-- src/views/dashboard.ejs: Menampilkan data `rooms` dan `activeSchedules` dari viewRoutes.js -->
+<!DOCTYPE html>
+<html>
+<head><title>Ketersediaan Kamar</title></head>
+<body>
+  <%- include('partials/navbar') %>
+  <h2>Daftar Kamar & Jadwal Terpakai</h2>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+      <tr><th>No Kamar</th><th>Kapasitas</th><th>Fasilitas</th></tr>
+    </thead>
+    <tbody>
+      <% rooms.forEach(r => { %>
+        <tr>
+          <td><%= r.no_kamar %></td>
+          <td><%= r.kapasitas %></td>
+          <td><%= r.fasilitas %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <h3>Jadwal Reservasi Aktif (PENDING / APPROVED)</h3>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+      <tr><th>No Kamar</th><th>Check-In</th><th>Check-Out</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <% activeSchedules.forEach(s => { %>
+        <tr>
+          <td><%= s.no_kamar %></td>
+          <td><%= new Date(s.waktu_checkin).toLocaleString('id-ID') %></td>
+          <td><%= new Date(s.waktu_checkout).toLocaleString('id-ID') %></td>
+          <td><%= s.status %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</body>
+</html>
