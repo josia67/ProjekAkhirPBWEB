@@ -1,37 +1,133 @@
-<!-- src/views/rooms.ejs: Halaman kelola kamar untuk Admin Gedung -->
 <!DOCTYPE html>
-<html>
-<head><title>Kelola Data Kamar</title></head>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Kamar - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+  </style>
+</head>
 <body>
   <%- include('partials/navbar') %>
-  <h2>Kelola Data Kamar (Admin Gedung)</h2>
-  <form id="roomForm">
-    <input type="text" name="no_kamar" placeholder="No Kamar (mis. 101)" required>
-    <input type="number" name="kapasitas" placeholder="Kapasitas" min="1" required>
-    <input type="text" name="fasilitas" placeholder="Fasilitas (AC, WiFi, TV)" required>
-    <button type="submit">Tambah Kamar</button>
-  </form>
-  <br>
-  <table border="1" cellpadding="8" cellspacing="0">
-    <thead>
-      <tr><th>ID</th><th>No Kamar</th><th>Kapasitas</th><th>Fasilitas</th><th>Aksi</th></tr>
-    </thead>
-    <tbody>
-      <% rooms.forEach(r => { %>
-        <tr>
-          <td><%= r.id_ruangan %></td>
-          <td><%= r.no_kamar %></td>
-          <td><%= r.kapasitas %></td>
-          <td><%= r.fasilitas %></td>
-          <td><button onclick="deleteRoom(<%= r.id_ruangan %>)">Hapus</button></td>
-        </tr>
-      <% }) %>
-    </tbody>
-  </table>
 
+  <div class="container pb-5">
+    <div class="row">
+      <!-- Form Tambah Kamar -->
+      <div class="col-lg-4 mb-4">
+        <div class="card border-primary shadow-sm">
+          <div class="card-header bg-primary text-white fw-bold">
+            ➕ Tambah Data Kamar
+          </div>
+          <div class="card-body">
+            <form id="addRoomForm">
+              <div class="mb-2">
+                <label class="form-label">Nomor Kamar</label>
+                <input type="text" name="no_kamar" class="form-control" placeholder="Contoh: 101" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Kapasitas</label>
+                <input type="number" name="kapasitas" class="form-control" min="1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Fasilitas</label>
+                <textarea name="fasilitas" class="form-control" rows="3" placeholder="AC, WiFi, TV..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Simpan Kamar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Daftar Kamar -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">🏨 Master Data Kamar & Ruangan</h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>No Kamar</th>
+                    <th>Kapasitas</th>
+                    <th>Fasilitas</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (rooms.length === 0) { %>
+                    <tr><td colspan="5" class="text-center text-muted py-3">Belum ada data kamar.</td></tr>
+                  <% } %>
+                  <% rooms.forEach(r => { %>
+                    <tr>
+                      <td><%= r.id_ruangan %></td>
+                      <td class="fw-bold"><%= r.no_kamar %></td>
+                      <td><%= r.kapasitas %> Orang</td>
+                      <td><%= r.fasilitas %></td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-warning btn-edit-room"
+                          data-id="<%= r.id_ruangan %>"
+                          data-no="<%= r.no_kamar %>"
+                          data-kapasitas="<%= r.kapasitas %>"
+                          data-fasilitas="<%= r.fasilitas %>">
+                          Edit
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger btn-delete-room" data-id="<%= r.id_ruangan %>">
+                          Hapus
+                        </button>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Kamar -->
+  <div class="modal fade" id="editRoomModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="editRoomForm">
+          <div class="modal-header bg-warning">
+            <h5 class="modal-title fw-bold">✏️ Edit Data Kamar</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="edit_id_ruangan">
+            <div class="mb-2">
+              <label class="form-label">Nomor Kamar</label>
+              <input type="text" id="edit_no_kamar" name="no_kamar" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Kapasitas</label>
+              <input type="number" id="edit_kapasitas" name="kapasitas" class="form-control" min="1" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Fasilitas</label>
+              <textarea id="edit_fasilitas" name="fasilitas" class="form-control" rows="3" required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-warning fw-bold">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    // Saat form disubmit, kirim JSON ke POST /api/rooms (roomRoutes.js -> roomController.createRoom)
-    document.getElementById('roomForm').addEventListener('submit', async (e) => {
+    // Tambah Kamar
+    document.getElementById('addRoomForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = Object.fromEntries(new FormData(e.target));
       const res = await fetch('/api/rooms', {
@@ -40,17 +136,47 @@
         body: JSON.stringify(formData),
       });
       const data = await res.json();
-      alert(data.message);
+      alert(data.message + (data.errors ? '\n- ' + data.errors.join('\n- ') : ''));
       if (res.ok) location.reload();
     });
 
-    // Saat tombol Hapus diklik, kirim DELETE ke /api/rooms/:id (roomRoutes.js -> roomController.deleteRoom)
-    async function deleteRoom(id) {
-      const res = await fetch(`/api/rooms/${id}`, { method: 'DELETE' });
+    // Buka Modal Edit
+    const editModal = new bootstrap.Modal(document.getElementById('editRoomModal'));
+    document.querySelectorAll('.btn-edit-room').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('edit_id_ruangan').value = btn.dataset.id;
+        document.getElementById('edit_no_kamar').value = btn.dataset.no;
+        document.getElementById('edit_kapasitas').value = btn.dataset.kapasitas;
+        document.getElementById('edit_fasilitas').value = btn.dataset.fasilitas;
+        editModal.show();
+      });
+    });
+
+    // Submit Edit Kamar
+    document.getElementById('editRoomForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit_id_ruangan').value;
+      const formData = Object.fromEntries(new FormData(e.target));
+      const res = await fetch(`/api/rooms/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
       const data = await res.json();
-      alert(data.message);
+      alert(data.message + (data.errors ? '\n- ' + data.errors.join('\n- ') : ''));
       if (res.ok) location.reload();
-    }
+    });
+
+    // Hapus Kamar
+    document.querySelectorAll('.btn-delete-room').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Yakin ingin menghapus kamar ini? Semua riwayat booking kamar ini juga akan terhapus.')) return;
+        const res = await fetch(`/api/rooms/${btn.dataset.id}`, { method: 'DELETE' });
+        const data = await res.json();
+        alert(data.message);
+        if (res.ok) location.reload();
+      });
+    });
   </script>
 </body>
 </html>

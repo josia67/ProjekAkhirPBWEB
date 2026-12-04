@@ -1,20 +1,38 @@
-<!-- Partial navbar ini di-include ke halaman dashboard, rooms, dan bookings -->
-<nav style="display:flex; gap:16px; padding:12px; background:#f0f2f5; margin-bottom:20px;">
-  <a href="/dashboard">Ketersediaan Kamar</a>
-  <a href="/bookings">Reservasi</a>
-
-  <!-- Menu "Kelola Kamar" hanya ditampilkan di UI jika peran user adalah ADMIN -->
-  <!-- (Di sisi server juga tetap dijaga middleware authorizeRole('ADMIN') di route) -->
-  <% if (user && user.peran === 'ADMIN') { %>
-    <a href="/rooms">Kelola Kamar</a>
-  <% } %>
-
-  <span style="margin-left:auto;">
-    <%= user.nama %> (<%= user.peran %>)
-  </span>
-
-  <!-- Mengirim POST ke /api/auth/logout (ditangani authRoutes.js -> authController.logout) -->
-  <form action="/api/auth/logout" method="POST" style="display:inline;">
-    <button type="submit">Logout</button>
-  </form>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/dashboard">Sistem Reservasi Kamar</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/dashboard">Dashboard & Ketersediaan</a>
+        </li>
+        <% if (user.peran === 'ADMIN') { %>
+          <li class="nav-item">
+            <a class="nav-link" href="/rooms">Kelola Data Kamar</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/bookings">Verifikasi Reservasi</a>
+          </li>
+        <% } else { %>
+          <li class="nav-item">
+            <a class="nav-link" href="/bookings">Reservasi</a>
+          </li>
+        <% } %>
+      </ul>
+      <div class="d-flex align-items-center text-white gap-3">
+        <span class="small">
+          👤 <strong><%= user.nama %></strong>
+          <span class="badge <%= user.peran === 'ADMIN' ? 'bg-danger' : 'bg-info text-dark' %> ms-1">
+            <%= user.peran %>
+          </span>
+        </span>
+        <form action="/api/auth/logout" method="POST" class="m-0">
+          <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
 </nav>
