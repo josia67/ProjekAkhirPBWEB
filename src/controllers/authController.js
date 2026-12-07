@@ -11,7 +11,7 @@ async function register(req, res, next) {
       [email],
     );
     if (existing.length > 0) {
-      const err = new Error("Email sudah terdaftar.");
+      const err = new Error("Email sudah terdaftar. Silakan login.");
       err.statusCode = 409;
       throw err;
     }
@@ -22,7 +22,6 @@ async function register(req, res, next) {
       [nama, email, peran || "KARYAWAN", hashedPassword],
     );
 
-    // Jika request berasal dari Postman/fetch API (JSON), balas JSON
     if (req.is("application/json")) {
       return res.status(201).json({
         message: "Registrasi berhasil",
@@ -30,10 +29,20 @@ async function register(req, res, next) {
       });
     }
 
-    // Jika dari form web EJS, langsung arahkan ke halaman /login
     return res.redirect("/login");
   } catch (err) {
-    return next(err);
+    // Jika dari Postman/fetch JSON, lempar ke errorHandler agar tetap balas JSON
+    if (req.is("application/json")) {
+      return next(err);
+    }
+    // Jika dari form web EJS & email sudah terdaftar (409), arahkan ke /login dengan pesan error
+    if (err.statusCode === 409) {
+      return res.status(409).render("login", { error: err.message });
+    }
+    // Error lainnya tetap tampil di halaman register dengan alert merah
+    return res
+      .status(err.statusCode || 500)
+      .render("register", { error: err.message });
   }
 }
 
@@ -72,7 +81,6 @@ async function login(req, res, next) {
 
     res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
 
-    // Jika request berasal dari Postman/fetch API (JSON), balas JSON
     if (req.is("application/json")) {
       return res.json({
         message: "Login berhasil",
@@ -86,10 +94,16 @@ async function login(req, res, next) {
       });
     }
 
-    // Jika dari form web EJS, langsung arahkan masuk ke /dashboard
     return res.redirect("/dashboard");
   } catch (err) {
-    return next(err);
+    // Jika dari Postman/fetch JSON, lempar ke errorHandler agar tetap balas JSON
+    if (req.is("application/json")) {
+      return next(err);
+    }
+    // Jika gagal login dari form web EJS, tampilkan alert merah di halaman login
+    return res
+      .status(err.statusCode || 500)
+      .render("login", { error: err.message });
   }
 }
 

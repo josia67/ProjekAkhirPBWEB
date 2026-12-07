@@ -10,19 +10,27 @@ function validateBody(schema) {
 
     // Jika ditemukan pelanggaran aturan validasi (input tidak sesuai syarat)
     if (error) {
-      // Mengambil daftar pesan error dari masing-masing field yang gagal divalidasi menjadi array string
       const details = error.details.map((d) => d.message);
-      // Jika request berasal dari jalur endpoint /api, kembalikan respon JSON 400 (Bad Request) beserta daftar error-nya
-      if (req.originalUrl.startsWith("/api")) {
+      if (req.is("application/json") || !req.accepts("html")) {
         return res.status(400).json({
           message: "Validasi data gagal",
           errors: details,
         });
       }
-      // Jika request berasal dari halaman web biasa (EJS), tampilkan halaman error_page dengan status 400
-      return res.status(400).render("error_page", {
-        message: details.join(", "),
-      });
+      // Jika dari form /register atau /login di browser, render ulang halamannya beserta pesan error
+      if (req.originalUrl.includes("/register")) {
+        return res
+          .status(400)
+          .render("register", { error: details.join(", ") });
+      }
+      if (req.originalUrl.includes("/login")) {
+        return res.status(400).render("login", { error: details.join(", ") });
+      }
+      return res
+        .status(400)
+        .send(
+          `<h3>Validasi Gagal: ${details.join(", ")}</h3><a href="/dashboard">Kembali</a>`,
+        );
     }
 
     // Mengganti req.body dengan data bersih hasil sanitasi Joi (field asing sudah terbuang dan tipe data sudah disesuaikan)
